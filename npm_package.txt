@@ -1,0 +1,65 @@
+{
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "rank",
+      "type": "relational",
+      "inputs": ["npm_packages"],
+      "partition_by": ["package_name"],
+      "order_by": [
+        {
+          "column": "version_ordinal",
+          "direction": "desc"
+        }
+      ],
+      "limit_per_group": 1
+    },
+    {
+      "id": "n2",
+      "name": "filter",
+      "type": "semantic",
+      "inputs": ["n1"],
+      "input_columns": ["package_name"],
+      "instruction": "The package name is semantically similar to 'frontend UI component library framework'.",
+      "threshold": 0.3
+    },
+    {
+      "id": "n3",
+      "name": "map",
+      "type": "semantic",
+      "inputs": ["n2"],
+      "input_columns": ["package_name"],
+      "instruction": "Classify each package as UI Framework, CSS Framework, Utility Library, Data Visualization, Build Tool, Backend Framework, or Other.",
+      "output_column": "package_category"
+    },
+    {
+      "id": "n4",
+      "name": "filter",
+      "type": "relational",
+      "inputs": ["n3"],
+      "predicate": {
+        "column": "package_category",
+        "operator": "in",
+        "value": ["UI Framework", "CSS Framework"]
+      }
+    },
+    {
+      "id": "n5",
+      "name": "rank",
+      "type": "relational",
+      "inputs": ["n4"],
+      "order_by": [
+        {
+          "column": "github_stars",
+          "direction": "desc"
+        },
+        {
+          "column": "package_name",
+          "direction": "asc"
+        }
+      ],
+      "limit": 8
+    }
+  ],
+  "output": "n5"
+}

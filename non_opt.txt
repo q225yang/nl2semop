@@ -1,0 +1,33 @@
+{
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "map",
+      "type": "semantic",
+      "inputs": ["ga_sessions"],
+      "instruction": "Classify every session according to purchase intent.",
+      "output_column": "intent_label"
+    },
+    {
+      "id": "n2",
+      "name": "filter",
+      "type": "semantic",
+      "inputs": ["n1"],
+      "instruction": "Keep only sessions showing purchase intent."
+    },
+    {
+      "id": "n3",
+      "name": "aggregate",
+      "type": "relational",
+      "inputs": ["n2"],
+      "group_by": ["month"],
+      "aggregations": [
+        {
+          "expression": "sum(pageviews) / count(distinct visitorId)",
+          "output_column": "avg_pageviews_per_visitor"
+        }
+      ]
+    }
+  ],
+  "output": "n3"
+}

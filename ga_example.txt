@@ -4,7 +4,7 @@
       "id": "n1",
       "name": "filter",
       "type": "relational",
-      "inputs": ["sessions"],
+      "inputs": ["ga_sessions"],
       "predicate": {
         "column": "channelGrouping",
         "operator": "in",
@@ -17,7 +17,7 @@
       "type": "semantic",
       "inputs": ["n1"],
       "input_columns": ["pageviews", "transactions", "hits"],
-      "instruction": "Classify whether the session shows high purchase intent.",
+      "instruction": "Classify each session as high_intent or low_intent based on its behavior.",
       "output_column": "intent_label"
     },
     {
@@ -26,11 +26,7 @@
       "type": "semantic",
       "inputs": ["n2"],
       "input_columns": ["intent_label"],
-      "instruction": "Keep only sessions with purchase intent.",
-      "predicate": {
-        "column": "intent_label",
-        "value": "purchase_intent"
-      }
+      "instruction": "Keep only sessions that show purchase intent."
     },
     {
       "id": "n4",
@@ -46,8 +42,5 @@
       ]
     }
   ],
-
   "output": "n4"
 }
-
-

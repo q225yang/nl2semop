@@ -1,0 +1,70 @@
+{
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "filter",
+      "type": "relational",
+      "inputs": ["human_genome_variants"],
+      "predicate": {
+        "conditions": [
+          "phase = 3",
+          "collection_date = '2015-02-20'",
+          "reference_base in ['AT', 'TA']"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "name": "filter",
+      "type": "semantic",
+      "inputs": ["n1"],
+      "input_columns": ["ancestral_allele_annotation"],
+      "instruction": "Keep variants whose ancestral allele annotation indicates a structural insertion or deletion."
+    },
+    {
+      "id": "n3",
+      "name": "aggregate",
+      "type": "relational",
+      "inputs": ["n2"],
+      "group_by": ["reference_base"],
+      "aggregations": [
+        {
+          "function": "min",
+          "column": "start_position",
+          "output_column": "min_start_position"
+        },
+        {
+          "function": "max",
+          "column": "start_position",
+          "output_column": "max_start_position"
+        },
+        {
+          "expression": "proportion_at_min_position",
+          "output_column": "min_position_proportion"
+        },
+        {
+          "expression": "proportion_at_max_position",
+          "output_column": "max_position_proportion"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "name": "aggregate",
+      "type": "semantic",
+      "inputs": ["n2"],
+      "group_by": ["reference_base"],
+      "input_columns": ["ancestral_allele_annotation"],
+      "instruction": "Summarize whether deletion, insertion, complex_deletion, complex_insertion, cryptic_indel, and unsure appear in the annotations.",
+      "output_column": "mutation_summary"
+    },
+    {
+      "id": "n5",
+      "name": "join",
+      "type": "relational",
+      "inputs": ["n3", "n4"],
+      "condition": "n3.reference_base = n4.reference_base"
+    }
+  ],
+  "output": "n5"
+}
