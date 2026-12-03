@@ -1,0 +1,53 @@
+{
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "filter",
+      "type": "relational",
+      "inputs": ["sessions"],
+      "predicate": {
+        "column": "channelGrouping",
+        "operator": "in",
+        "value": ["Paid", "Direct"]
+      }
+    },
+    {
+      "id": "n2",
+      "name": "map",
+      "type": "semantic",
+      "inputs": ["n1"],
+      "input_columns": ["pageviews", "transactions", "hits"],
+      "instruction": "Classify whether the session shows high purchase intent.",
+      "output_column": "intent_label"
+    },
+    {
+      "id": "n3",
+      "name": "filter",
+      "type": "semantic",
+      "inputs": ["n2"],
+      "input_columns": ["intent_label"],
+      "instruction": "Keep only sessions with purchase intent.",
+      "predicate": {
+        "column": "intent_label",
+        "value": "purchase_intent"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "aggregate",
+      "type": "relational",
+      "inputs": ["n3"],
+      "group_by": ["month"],
+      "aggregations": [
+        {
+          "expression": "sum(pageviews) / count(distinct visitorId)",
+          "output_column": "avg_pageviews_per_visitor"
+        }
+      ]
+    }
+  ],
+
+  "output": "n4"
+}
+
+
